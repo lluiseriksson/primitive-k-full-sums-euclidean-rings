@@ -1,0 +1,44 @@
+# Statement concordance
+
+All numbering refers to the [manuscript](paper/main.pdf). The [source](paper/main.tex), [exact output](verify/results.txt), [Lean audit](Audit.lean) and [axiom transcript](verify/axioms.txt) are included.
+
+## Logical dependencies
+
+The sole analytic hypothesis (S) is the absolute spectral height inequality [E, Theorem 2.1], used via its unrestricted-weight consequence [E, Theorem 3.3]. The letter [B] denotes the Beal preprint. Its cover and local coefficient method are used in the reduction. Its conclusions about integer sums and the older Eisenstein height estimate are not assumed as separate inputs. In particular [B, Corollary 7.3] already treats the integer nonexistence question at order four under the same foundational approach.
+
+The first two entries of [foundations.sha256](verify/foundations.sha256) fingerprint the LaTeX sources of the two cited OpenAI preprints [E] and [B]. The last two fingerprint the LaTeX sources of the predecessor papers [C] and [I], AIRR records ARR-2026-0K1FZDSZ0V9R8ABK (four cyclotomic rings) and ARR-2026-1MXBJJXZ5A8V0RPQ (eight imaginary quadratic rings). All four source digests were checked locally. Parts of Sections 2 to 4, the flag and profile algebra, and the enclosure routines adapt [C]. The dyadic substitutions follow [I]. Replay uses only the files in this package and the installed toolchain.
+
+| Statement | Dependence | Evidence |
+|---|---|---|
+| Theorem 1.1 | Conditional on (S) | Intersect the strict order-five bounds of Theorem 1.2 with the inclusive ranges of Theorem 1.3. Every higher order selects a subset. The unit witness works for every order. |
+| Theorem 1.2 and (13) | Conditional on (S) | Single comparison on the twelve marks in Proposition 2.3, the local estimates through Proposition 4.4 and the elimination in Section 5. The constants for the reciprocal bound use the smallest available nonunit norm. |
+| Theorem 1.3 | Unconditional in the stated ranges | Section 6, the two full joins and the exact output. The stronger order-six restrictions leave the same lists in those ranges. The coverage of the enumeration is a mathematical argument and a reproducible computation. |
+| Lemma 6.1 | Unconditional | Two units force three units. Real lines through zero reduce to integer triples, with a threshold of three at the one ramified prime for orders five and six. This reduction is reversible. |
+| Collinear exclusion | Unconditional through 2^60 in both quadratic rings. Conditional on (S) at every height | Separate integer searches with a single relaxed exponent. The all-height deduction uses Theorem 1.1. The Eisenstein unit triple is noncollinear. |
+
+For a ring with no solutions the comparison is still a valid upper bound. Strict monotonicity concerns the sequence of explicit bounds, not heights attained by examples. The word sharp concerns the five-decimal upper endpoint and least integral power-of-two exponent for the displayed rational comparison. Neither global optimality over possible spectral profiles nor a positive lower bound for the largest attained height is claimed.
+
+## Kernel map
+
+Unqualified names are in the namespace `KFull`. Other names below are in its indicated subnamespaces. [Audit.lean](Audit.lean) lists every theorem individually. The kernel checks algebra, implications and finite certificates. It does not construct Fontaine rings or number fields, formalize real logarithms, assume (S) as a Lean declaration, or prove exhaustive execution of C++ or Python.
+
+| Paper | Kernel certificates | Passage to the mathematical claim |
+|---|---|---|
+| (1) to (3), Lemmas 2.1 and 2.2 | Reduction.flag_norms, gram_cross, determinant, metric, charts, fourth_distance. Rates.real_root, cubic_bounds. rounding | The product formula, conjugation argument and differentiation of the cubic root are on paper. Choosing the largest term excludes rational marks and fixes the normalized measured magnitude at one. |
+| (4) to (6), Proposition 2.3 | scalar, endpoints, fee_identity, constants, fee_bound, Rates.log_endpoints | Reciprocal endpoints are scaled by 36. The direct and reflected forms are collected with multiplier 144, using the upper reflection sign. The overlaps occur at ratios 2, 4 and 3. Python independently integrates over all interval pairs. |
+| (7), (8), Lemmas 3.1 and 3.2 | Reduction.isolated, one_two, two_one, two_two, chain, weak_chain, linked_pivots | The evaluation and division arguments on the common kernel supply the pivot hypotheses. Use the actual derivative loss across both comparisons in word 121 before replacing it by its upper bound. |
+| Proposition 3.3 | Reduction.slots, integrate_two, integrate_three, dyadic_mass, ternary_mass | The integration measure on the base is du/u² with weight p raised to the negative slot index. Python reconstructs the words from the interval profile. |
+| (9) to (11), Lemma 4.1 | Rates.gain_table, integrated, flag_endpoints, Reduction.increment, data, exact_rates, debt_order, rate_spec, good | In integrated, t = w/(2c−d). The logarithms a, b, x, y are of 4/3, 9/8, 3d/(4w), 4w/(2c−d). The directed log intervals and rational breakpoint identities are checked together on each row. Superadditivity is applied only to isolated tests. |
+| Lemma 4.2 and Proposition 4.3 | Reduction.tame_zero, ramification, ternary_chart, three_chart, unramified_three, ramified_three, off_target | At three, the chart recovers half a unit of valuation. The base at three in the Eisenstein field is tame. The cover can introduce a wild cubic. The measured quarters start at depths 5/2 or 5. |
+| (12), Proposition 4.4 | gaussian_grid, Reduction.dyadic_polys, dyadic_substitution, near_i, dyadic_high, dyadic_chart, small_depth, ramified_low, ramified_off, ramified_high, unramified_off, unramified_two | At normalized valuation three in the Gaussian base, the logarithmic coefficient cost drops to one. The half-integral valuation grid removes the only depth below three when the threshold reaches six. |
+| (13), Theorem 1.2 | master, collect, slope_pos, slope_order, budget_order, cap_strict, thresholds, covered, tail_data, tail_lemma, effective | The master identity is over ordered rings. The rational inequalities are comparisons after clearing positive denominators. They apply to the real inequality by ordinary order arithmetic. In effective the discrete alternative around the integer cutoff follows from integrality of k. |
+| Lemma 6.1 and Section 6.2 | Orders.units, gaussian_units, norm_identity, gaussian_identity, example_eis, two_units, collinear, residue, ramified_powers, split_primes, prime_cutoffs | The finite kernel checks include ramification and inert residual polynomials, conjugate split generators through prime norm 31, the exponent reduction and all unit pairs. The full prime generator lists are computed and checked during replay. |
+| Proposition 6.2 and Section 6.4 | Orders.residue_units, conjugate_product, minor_identity, packing | The finite normalization tables use coefficient moduli 4, 3 and 6. The integer matrix index criterion and search coverage are proved in Section 6. Conjugate solutions are restored before taking the quotient by units and permutations. |
+
+## Computational evidence
+
+The [verifier](verify/verify_zero_float.py) uses integers and exact fractions. Its three syntax counts over all Python sources measure floating-point or complex literals, true divisions and direct calls to `float`, `complex`, `eval` or `exec`. This check supplements inspection of the operations and integer array types. Analytic remainder estimates are stated in Section 5.
+
+The [enumerator](verify/search.py) generates ideals by ordered prime powers. An independent truncated Euler product checks every norm multiplicity using trial division and Dirichlet convolution in descending size bins. Search plans group elements by congruences. The [C++ implementation](verify/join.cpp) projects packed signed 128-bit keys modulo 2^61−1 and retains all collisions. The Python join uses two separate projections on the coordinate pairs in unsigned 32-bit arithmetic and final arbitrary-precision tuple equality. The index lists must coincide before any gcd filter. Both implementations share the generated lists and the mathematical reduction to pair sums. Small direct disk and trial-division searches in the [tests](verify/test_verify.py) check these shared steps. A separate positive test drops the large-prime conditions to create primitive examples in every residue branch. It compares all resulting classes with a direct coordinate sum.
+
+The three main searches make 2,527,457,379, 2,561,175,967 and 1,984,371,329 pair comparisons per implementation, respectively. Raw matches include imprimitive multiples. Only one primitive class survives, in the Eisenstein field, with coefficient pairs ((−1,−1),(0,1),(1,0)). The extra line runs relax only the order at two or at three. The absence of matches there refers to primitive matches.

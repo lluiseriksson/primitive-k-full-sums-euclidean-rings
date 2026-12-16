@@ -1,0 +1,75 @@
+name: verify
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+jobs:
+  verify-lean:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check file hashes
+        run: sha256sum -c SHA256SUMS
+      - name: Install elan
+        run: |
+          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Lean version
+        run: lean --version | grep -F 'version 4.36.0,'
+      - name: lake build
+        run: lake build --wfail
+      - name: Imports and forbidden tokens
+        run: |
+          if grep -nE '^[[:space:]]*import ' KFull/*.lean KFull.lean Audit.lean | grep -Ev ':import (Init|KFull(\.[A-Za-z]+)?)$'; then exit 1; fi
+          if grep -nE '\b(sorry|admit|native_decide|axiom|unsafe|implemented_by|extern)\b' KFull/*.lean KFull.lean Audit.lean; then exit 1; fi
+          echo "imports and tokens OK"
+      - name: Axiom audit
+        run: |
+          lake env lean Audit.lean > axioms.out
+          diff -u verify/axioms.txt axioms.out
+          if grep -Ev ' (does not depend on any axioms|depends on axioms: \[propext(, Classical.choice, Quot.sound)?\])$' axioms.out; then exit 1; fi
+          grep -h '^theorem ' KFull/*.lean | awk '{print $2}' | sort > names.out
+          awk '/^#print axioms / {print $3}' Audit.lean | awk -F. '{print $NF}' | sort > checked.out
+          diff -u names.out checked.out
+          test "$(wc -l < axioms.out)" -eq "$(wc -l < names.out)"
+          test "$(wc -l < axioms.out)" -eq 81
+          wc -l axioms.out
+  verify-python:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      PYTHONDONTWRITEBYTECODE: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Toolchain
+        run: |
+          g++ --version
+          python -m pip install "numpy>=2" pytest
+          python -c "import numpy, pytest; print('numpy', numpy.__version__, 'pytest', pytest.__version__)"
+      - name: pytest
+        run: pytest -W error -p no:cacheprovider -q verify
+      - name: Zero-float verifier (exact constants, rates, caps; full joins via verify/replay.sh)
+        run: |
+          python -W error -u - <<'PY' | tee results.fast
+          import sys
+          sys.path.insert(0, "verify")
+          import verify_zero_float as v
+          counts = v.ast_counts()
+          v.require(counts == (0, 0, 0), counts)
+          print("AST=(0,0,0)")
+          v.constants()
+          v.rates()
+          v.units()
+          print("Verified fee, 13 gain rows, local costs, tail constants and two-unit classes.")
+          for row in v.heights():
+              print(row)
+          for r, bits in (("Z", 80), ("G", 42), ("E", 41)):
+              v.require(bits >= v.BOUNDS[r][0][1], "coverage")
+          PY
+          sed '/ relaxed=/,$d' verify/results.txt > results.expected
+          diff -u results.expected results.fast
+          wc -l results.fast

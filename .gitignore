@@ -1,0 +1,17 @@
+.lake/
+.replay.*/
+.pytest_cache/
+__pycache__/
+*.pyc
+paper/*.aux
+paper/*.out
+paper/*.log
+paper/*.fdb_latexmk
+paper/*.fls
+paper/main.txt
+axioms.out
+names.out
+checked.out
+results.out
+results.fast
+results.expected
